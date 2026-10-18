@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xưởng Chữ · PDF sang Word</title>
+  <meta name="description" content="Chuyển PDF sang Word (.docx) ngay trong trình duyệt. Không tải file lên máy chủ, hỗ trợ PDF có mật khẩu, trang scan và nhiều file cùng lúc.">
+  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d1401f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-style='italic' text-anchor='middle' fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="js/convert.js">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="masthead__brand" href="./">Xưởng Chữ</a>
+    <p class="masthead__tagline">PDF sang Word · miễn phí · không cần tài khoản</p>
+    <p class="masthead__colophon">pdf.js 4.10 · docx 9.0</p>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title" class="intro__title">PDF vào,<br><em>Word</em> ra.</h1>
+      <p class="intro__lede">
+        Thả file PDF vào khung chuyển đổi, vài giây sau tải về file <code>.docx</code> sửa được.
+        Mọi thứ chạy ngay trong tab này, file của bạn không đi đâu cả.
+      </p>
+      <dl class="facts">
+        <div class="facts__row">
+          <dt>0 byte</dt>
+          <dd>gửi lên máy chủ. Trang chỉ là file tĩnh, phần chuyển đổi dùng pdf.js trên máy bạn.</dd>
+        </div>
+        <div class="facts__row">
+          <dt>Có mật khẩu?</dt>
+          <dd>Nhập mật khẩu ngay trên dòng của file, không cần gỡ bảo vệ trước.</dd>
+        </div>
+        <div class="facts__row">
+          <dt>Trang scan</dt>
+          <dd>được giữ thành ảnh nguyên trang để không mất nội dung.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="bench" aria-label="Chuyển đổi">
+      <fieldset class="modes">
+        <legend class="modes__legend">Kiểu file Word</legend>
+        <label class="mode">
+          <input type="radio" name="mode" value="editable" checked>
+          <span class="mode__body">
+            <span class="mode__name">Sửa được chữ</span>
+            <span class="mode__hint">Tách đoạn văn, giữ đậm, nghiêng, cỡ chữ, tiêu đề và hình.</span>
+          </span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="layout">
+          <span class="mode__body">
+            <span class="mode__name">Giữ nguyên bố cục</span>
+            <span class="mode__hint">Mỗi trang thành một ảnh. Giống bản gốc 100%, nhưng không sửa chữ.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <label class="dropzone" id="dropzone">
+        <input class="visually-hidden" id="file-input" type="file" accept="application/pdf,.pdf" multiple>
+        <span class="dropzone__stack" aria-hidden="true">
+          <span class="sheet sheet--back"></span>
+          <span class="sheet sheet--mid"></span>
+          <span class="sheet sheet--front">
+            <span class="sheet__badge">PDF</span>
+          </span>
+        </span>
+        <span class="dropzone__text">
+          <span class="dropzone__title" data-idle="Thả file PDF vào đây" data-active="Thả ra để bắt đầu">Thả file PDF vào đây</span>
+          <span class="dropzone__hint">hoặc bấm để chọn · được chọn nhiều file, tối đa 150 MB mỗi file</span>
+        </span>
+      </label>
+
+      <div class="queue" aria-live="polite">
+        <div class="queue__head">
+          <h2 class="queue__title">Hàng chờ</h2>
+          <p class="queue__summary" id="queue-summary">Trống</p>
+          <button class="text-button" id="clear-finished" type="button" hidden>Dọn file đã xong</button>
+        </div>
+        <p class="queue__empty" id="queue-empty">
+          Chưa có file nào. PDF xuất từ Word hoặc Google Docs cho kết quả sửa chữ đẹp nhất;
+          PDF chụp từ máy scan sẽ ra file Word dạng ảnh.
+        </p>
+        <ol class="queue__list" id="queue-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <section class="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title" class="notes__title">Ghi chú của xưởng</h2>
+    <ol class="notes__list">
+      <li><strong>Hợp đồng, CV, đề cương:</strong> dùng “Sửa được chữ”. Đoạn văn, căn lề, chữ đậm và cỡ chữ được dựng lại theo vị trí trên trang gốc.</li>
+      <li><strong>Bảng nhiều cột, poster, slide:</strong> dùng “Giữ nguyên bố cục”. Word không có cách dựng lại khung tự do của PDF mà vẫn đẹp.</li>
+      <li><strong>Font lạ:</strong> được thay bằng font gần nhất có sẵn trên máy (Times New Roman, Arial, Calibri…), nên dòng có thể xuống hàng khác bản gốc một chút.</li>
+      <li><strong>File rất dài:</strong> chuyển từng file một để không làm treo tab. Đóng tab là mọi dữ liệu biến mất.</li>
+    </ol>
+  </section>
+
+  <footer class="footer">
+    <p>Xưởng Chữ · mã nguồn mở trên <a href="https://github.com/phphucdev-tech/pdf2word">GitHub</a> · dựng bằng <a href="https://mozilla.github.io/pdf.js/">pdf.js</a> và <a href="https://docx.js.org/">docx</a></p>
+  </footer>
+
+  <template id="job-template">
+    <li class="job" data-status="queued">
+      <span class="job__index"></span>
+      <div class="job__main">
+        <p class="job__name"></p>
+        <p class="job__meta"></p>
+        <p class="job__status"></p>
+        <form class="job__password" hidden>
+          <input class="job__password-input" type="password" autocomplete="off" placeholder="Mật khẩu PDF" aria-label="Mật khẩu PDF" required>
+          <button class="button button--small" type="submit">Mở khóa</button>
+        </form>
+      </div>
+      <div class="job__actions">
+        <a class="button job__download" download hidden>Tải .docx</a>
+        <button class="button button--ghost job__retry" type="button" hidden>Thử lại</button>
+        <button class="icon-button job__remove" type="button" aria-label="Bỏ file này">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+      </div>
+      <span class="job__stamp" aria-hidden="true">Xong</span>
+      <span class="job__progress" aria-hidden="true"><span class="job__progress-fill"></span></span>
+    </li>
+  </template>
+</body>
+</html>
