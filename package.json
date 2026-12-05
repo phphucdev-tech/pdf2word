@@ -1,0 +1,13 @@
+{
+  "name": "pdf2word",
+  "private": true,
+  "type": "module",
+  "description": "In-browser PDF to Word (.docx) converter. No server, no build step.",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
